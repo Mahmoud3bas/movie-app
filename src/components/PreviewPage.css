@@ -1,0 +1,298 @@
+.preview-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.95);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  z-index: 1000;
+  padding: 2rem;
+  overflow-y: auto;
+}
+
+.preview-container {
+  position: relative;
+  width: 100%;
+  max-width: 1200px;
+  background: #1a1a1a;
+  border-radius: 12px;
+  overflow: hidden;
+  margin: 2rem 0;
+}
+
+.preview-close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  background: rgba(255, 255, 255, 0.2);
+  border: none;
+  color: white;
+  font-size: 2rem;
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s;
+  z-index: 1001;
+}
+
+.preview-close:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.preview-backdrop {
+  position: relative;
+  width: 100%;
+  height: 400px;
+  overflow: hidden;
+}
+
+.preview-backdrop img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.preview-backdrop-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.3), rgba(26, 26, 26, 0.95));
+}
+
+.preview-content {
+  padding: 2rem;
+}
+
+.preview-main {
+  display: flex;
+  gap: 2rem;
+  flex-wrap: wrap;
+}
+
+.preview-poster {
+  flex-shrink: 0;
+  width: 300px;
+}
+
+.preview-poster img {
+  width: 100%;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+.preview-info {
+  flex: 1;
+  min-width: 300px;
+  color: white;
+}
+
+.preview-title {
+  margin: 0 0 1rem 0;
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: white;
+}
+
+.preview-meta {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+  font-size: 0.95rem;
+  color: #ccc;
+}
+
+.preview-year,
+.preview-runtime,
+.preview-rating {
+  padding: 0.25rem 0.75rem;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+}
+
+.preview-genres {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+
+.preview-genre {
+  padding: 0.25rem 0.75rem;
+  background: rgba(102, 126, 234, 0.3);
+  border-radius: 4px;
+  font-size: 0.875rem;
+  color: #fff;
+}
+
+.preview-overview {
+  margin: 0 0 2rem 0;
+  line-height: 1.7;
+  color: #ddd;
+  font-size: 1rem;
+}
+
+.preview-episode-selector {
+  margin-bottom: 2rem;
+  padding: 1.5rem;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+}
+
+.preview-selector-group {
+  margin-bottom: 1rem;
+}
+
+.preview-selector-group label {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.preview-selector-group select {
+  width: 100%;
+  padding: 0.75rem;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+  color: white;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.preview-selector-group select:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.preview-selector-group select:focus {
+  outline: none;
+  background: rgba(255, 255, 255, 0.15);
+  border-color: #667eea;
+}
+
+.preview-selector-group select option {
+  background: #1a1a1a;
+  color: white;
+}
+
+.preview-loading-episodes {
+  padding: 1rem;
+  text-align: center;
+  color: #999;
+  font-style: italic;
+}
+
+.preview-episode-info {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.preview-episode-overview {
+  margin: 0 0 0.5rem 0;
+  color: #ccc;
+  line-height: 1.6;
+  font-size: 0.95rem;
+}
+
+.preview-episode-date {
+  margin: 0;
+  color: #999;
+  font-size: 0.875rem;
+}
+
+.preview-watch-button {
+  padding: 1rem 2rem;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border: none;
+  border-radius: 8px;
+  color: white;
+  font-size: 1.125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+  width: 100%;
+  max-width: 300px;
+}
+
+.preview-watch-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.preview-watch-button:active {
+  transform: translateY(0);
+}
+
+.preview-watch-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.preview-watch-button:disabled:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+.preview-error {
+  padding: 2rem;
+  text-align: center;
+  color: white;
+}
+
+.preview-error p {
+  margin: 0.5rem 0;
+}
+
+@media (max-width: 768px) {
+  .preview-overlay {
+    padding: 0;
+  }
+
+  .preview-container {
+    border-radius: 0;
+    margin: 0;
+  }
+
+  .preview-backdrop {
+    height: 250px;
+  }
+
+  .preview-content {
+    padding: 1.5rem;
+  }
+
+  .preview-main {
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .preview-poster {
+    width: 100%;
+    max-width: 250px;
+    margin: 0 auto;
+  }
+
+  .preview-title {
+    font-size: 1.75rem;
+  }
+
+  .preview-episode-selector {
+    padding: 1rem;
+  }
+}
+

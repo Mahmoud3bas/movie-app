@@ -1,0 +1,237 @@
+import { useState, useEffect } from 'react';
+import { getItemDetails, getTVSeasonDetails, getPosterUrl, getBackdropUrl } from '../services/tmdbApi';
+import LoadingSpinner from './LoadingSpinner';
+import './PreviewPage.css';
+
+const PreviewPage = ({ item, onClose, onWatch }) => {
+  const [details, setDetails] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [selectedSeason, setSelectedSeason] = useState(1);
+  const [selectedEpisode, setSelectedEpisode] = useState(1);
+  const [seasonDetails, setSeasonDetails] = useState(null);
+  const [loadingSeason, setLoadingSeason] = useState(false);
+
+  useEffect(() => {
+    const loadDetails = async () => {
+      if (!item) return;
+
+      try {
+        setLoading(true);
+        setError(null);
+        const itemDetails = await getItemDetails(item.media_type, item.id);
+        setDetails(itemDetails);
+
+        // For TV series, load first season details
+        if (item.media_type === 'tv' && itemDetails.seasons && itemDetails.seasons.length > 0) {
+          setSelectedSeason(1);
+          setSelectedEpisode(1);
+          await loadSeasonDetails(item.id, 1);
+        }
+      } catch (err) {
+        console.error('Error loading details:', err);
+        setError(err.message || 'Failed to load details');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadDetails();
+  }, [item]);
+
+  const loadSeasonDetails = async (tvId, seasonNumber) => {
+    try {
+      setLoadingSeason(true);
+      const seasonData = await getTVSeasonDetails(tvId, seasonNumber);
+      setSeasonDetails(seasonData);
+      // Reset to first episode when season changes, or 1 if no episodes
+      if (seasonData.episodes && seasonData.episodes.length > 0) {
+        setSelectedEpisode(seasonData.episodes[0].episode_number);
+      } else {
+        setSelectedEpisode(1);
+      }
+    } catch (err) {
+      console.error('Error loading season details:', err);
+      setSeasonDetails(null);
+      setSelectedEpisode(1);
+    } finally {
+      setLoadingSeason(false);
+    }
+  };
+
+  const handleSeasonChange = async (seasonNumber) => {
+    setSelectedSeason(seasonNumber);
+    if (item && item.media_type === 'tv') {
+      await loadSeasonDetails(item.id, seasonNumber);
+    }
+  };
+
+  const handleWatch = () => {
+    if (item.media_type === 'tv') {
+      onWatch(item, selectedSeason, selectedEpisode);
+    } else {
+      onWatch(item);
+    }
+  };
+
+  if (!item) return null;
+
+  if (loading) {
+    return (
+      <div className="preview-overlay" onClick={onClose}>
+        <div className="preview-container" onClick={(e) => e.stopPropagation()}>
+          <LoadingSpinner />
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="preview-overlay" onClick={onClose}>
+        <div className="preview-container" onClick={(e) => e.stopPropagation()}>
+          <button className="preview-close" onClick={onClose}>×</button>
+          <div className="preview-error">
+            <p>{error}</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!details) return null;
+
+  const posterUrl = getPosterUrl(details.poster_path);
+  const backdropUrl = getBackdropUrl(details.backdrop_path);
+  const releaseDate = details.release_date || details.first_air_date;
+  const year = releaseDate ? new Date(releaseDate).getFullYear() : 'N/A';
+  const isTV = item.media_type === 'tv';
+  const seasons = details.seasons || [];
+  const episodes = seasonDetails?.episodes || [];
+
+  return (
+    <div className="preview-overlay" onClick={onClose}>
+      <div className="preview-container" onClick={(e) => e.stopPropagation()}>
+        <button className="preview-close" onClick={onClose}>×</button>
+        
+        {backdropUrl && (
+          <div className="preview-backdrop">
+            <img src={backdropUrl} alt={details.title || details.name} />
+            <div className="preview-backdrop-overlay"></div>
+          </div>
+        )}
+
+        <div className="preview-content">
+          <div className="preview-main">
+            {posterUrl && (
+              <div className="preview-poster">
+                <img src={posterUrl} alt={details.title || details.name} />
+              </div>
+            )}
+
+            <div className="preview-info">
+              <h1 className="preview-title">{details.title || details.name}</h1>
+              
+              <div className="preview-meta">
+                <span className="preview-year">{year}</span>
+                {details.runtime && (
+                  <span className="preview-runtime">{details.runtime} min</span>
+                )}
+                {details.episode_run_time && details.episode_run_time.length > 0 && (
+                  <span className="preview-runtime">{details.episode_run_time[0]} min/ep</span>
+                )}
+                {details.vote_average && (
+                  <span className="preview-rating">⭐ {details.vote_average.toFixed(1)}</span>
+                )}
+              </div>
+
+              {details.genres && details.genres.length > 0 && (
+                <div className="preview-genres">
+                  {details.genres.map((genre) => (
+                    <span key={genre.id} className="preview-genre">{genre.name}</span>
+                  ))}
+                </div>
+              )}
+
+              {details.overview && (
+                <p className="preview-overview">{details.overview}</p>
+              )}
+
+              {isTV && (
+                <div className="preview-episode-selector">
+                  <div className="preview-selector-group">
+                    <label htmlFor="season-select">Season:</label>
+                    <select
+                      id="season-select"
+                      value={selectedSeason}
+                      onChange={(e) => handleSeasonChange(Number(e.target.value))}
+                      disabled={loadingSeason}
+                    >
+                      {seasons
+                        .filter((season) => season.season_number >= 0)
+                        .map((season) => (
+                          <option key={season.id} value={season.season_number}>
+                            Season {season.season_number}
+                            {season.name && ` - ${season.name}`}
+                            {season.episode_count && ` (${season.episode_count} episodes)`}
+                          </option>
+                        ))}
+                    </select>
+                  </div>
+
+                  {loadingSeason ? (
+                    <div className="preview-loading-episodes">Loading episodes...</div>
+                  ) : episodes.length > 0 ? (
+                    <div className="preview-selector-group">
+                      <label htmlFor="episode-select">Episode:</label>
+                      <select
+                        id="episode-select"
+                        value={selectedEpisode}
+                        onChange={(e) => setSelectedEpisode(Number(e.target.value))}
+                      >
+                        {episodes.map((episode) => (
+                          <option key={episode.id} value={episode.episode_number}>
+                            Episode {episode.episode_number}
+                            {episode.name && ` - ${episode.name}`}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  ) : (
+                    <div className="preview-loading-episodes">No episodes available for this season</div>
+                  )}
+
+                  {seasonDetails && episodes.length > 0 && (
+                    <div className="preview-episode-info">
+                      {episodes[selectedEpisode - 1]?.overview && (
+                        <p className="preview-episode-overview">
+                          {episodes[selectedEpisode - 1].overview}
+                        </p>
+                      )}
+                      {episodes[selectedEpisode - 1]?.air_date && (
+                        <p className="preview-episode-date">
+                          Air date: {new Date(episodes[selectedEpisode - 1].air_date).toLocaleDateString()}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              <button 
+                className="preview-watch-button" 
+                onClick={handleWatch}
+                disabled={isTV && (!episodes || episodes.length === 0)}
+              >
+                {isTV ? `Watch S${selectedSeason}E${selectedEpisode}` : 'Watch Now'}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default PreviewPage;
+
