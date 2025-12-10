@@ -4,7 +4,7 @@ import { getItemDetails } from '../services/tmdbApi';
 import LoadingSpinner from './LoadingSpinner';
 import './VideoPlayer.css';
 
-const VideoPlayer = ({ item, onClose, season, episode }) => {
+const VideoPlayer = ({ item, onClose, season, episode, onNextEpisode, hasNextEpisode }) => {
   const [embedUrl, setEmbedUrl] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -85,6 +85,11 @@ const VideoPlayer = ({ item, onClose, season, episode }) => {
               </p>
             )}
             {details.overview && <p>{details.overview}</p>}
+            {item.media_type === 'tv' && hasNextEpisode && (
+              <button className="video-player-next-episode" onClick={onNextEpisode}>
+                Next Episode →
+              </button>
+            )}
           </div>
         )}
       </div>

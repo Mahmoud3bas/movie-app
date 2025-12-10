@@ -108,6 +108,41 @@ const PreviewPage = () => {
     setVideoEpisode(null);
   };
 
+  const handleNextEpisode = async () => {
+    if (mediaType !== 'tv' || !seasonDetails || !details) return;
+
+    const currentEpisodes = seasonDetails.episodes || [];
+    const currentSeasons = details.seasons || [];
+
+    const currentEpisodeIndex = currentEpisodes.findIndex(ep => ep.episode_number === videoEpisode);
+    const nextEpisodeIndex = currentEpisodeIndex + 1;
+
+    // Check if there's a next episode in the current season
+    if (nextEpisodeIndex < currentEpisodes.length) {
+      const nextEpisode = currentEpisodes[nextEpisodeIndex];
+      setVideoEpisode(nextEpisode.episode_number);
+      setSelectedEpisode(nextEpisode.episode_number);
+    } else {
+      // Move to next season, first episode
+      const currentSeasonIndex = currentSeasons.findIndex(s => s.season_number === videoSeason);
+      const nextSeasonIndex = currentSeasonIndex + 1;
+      
+      if (nextSeasonIndex < currentSeasons.length) {
+        const nextSeason = currentSeasons[nextSeasonIndex];
+        setSelectedSeason(nextSeason.season_number);
+        setVideoSeason(nextSeason.season_number);
+        await loadSeasonDetails(id, nextSeason.season_number);
+        // After loading season details, set videoEpisode to the first episode
+        const newSeasonData = await getTVSeasonDetails(id, nextSeason.season_number);
+        if (newSeasonData.episodes && newSeasonData.episodes.length > 0) {
+          const firstEpisode = newSeasonData.episodes[0];
+          setVideoEpisode(firstEpisode.episode_number);
+          setSelectedEpisode(firstEpisode.episode_number);
+        }
+      }
+    }
+  };
+
   const handleBack = () => {
     navigate('/');
   };
@@ -145,6 +180,22 @@ const PreviewPage = () => {
   const isTV = mediaType === 'tv';
   const seasons = details.seasons || [];
   const episodes = seasonDetails?.episodes || [];
+
+  const hasNextEpisode = () => {
+    if (mediaType !== 'tv' || !seasonDetails || !episodes.length || !videoEpisode) return false;
+    
+    const currentEpisodeIndex = episodes.findIndex(ep => ep.episode_number === videoEpisode);
+    const nextEpisodeIndex = currentEpisodeIndex + 1;
+    
+    // Check if there's a next episode in current season
+    if (nextEpisodeIndex < episodes.length) {
+      return true;
+    }
+    
+    // Check if there's a next season
+    const currentSeasonIndex = seasons.findIndex(s => s.season_number === videoSeason);
+    return currentSeasonIndex + 1 < seasons.length;
+  };
 
   return (
     <div className="preview-page">
@@ -273,6 +324,8 @@ const PreviewPage = () => {
           season={videoSeason}
           episode={videoEpisode}
           onClose={handleCloseVideo}
+          onNextEpisode={handleNextEpisode}
+          hasNextEpisode={hasNextEpisode()}
         />
       )}
     </div>
